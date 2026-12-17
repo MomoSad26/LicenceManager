@@ -63,9 +63,6 @@ class DeviceIdentityService {
 
     final keyPair = await algorithm.newKeyPairFromSeed(seed);
     final publicKey = await keyPair.extractPublicKey();
-    if (publicKey is! SimplePublicKey || publicKey.bytes.length != 32) {
-      throw StateError('No se pudo obtener una clave pública Ed25519 válida.');
-    }
 
     final der = <int>[..._ed25519SpkiPrefix, ...publicKey.bytes];
     final digest = await Sha256().hash(der);

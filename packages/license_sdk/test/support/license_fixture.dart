@@ -21,9 +21,6 @@ class LicenseFixture {
     final algorithm = Ed25519();
     final keyPair = await algorithm.newKeyPair();
     final publicKey = await keyPair.extractPublicKey();
-    if (publicKey is! SimplePublicKey) {
-      throw StateError('La clave pública de la prueba no es Ed25519 raw.');
-    }
     final digest = await Sha256().hash(publicKey.bytes);
     final kid = digest.bytes
         .take(8)

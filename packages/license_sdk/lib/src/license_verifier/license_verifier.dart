@@ -167,7 +167,7 @@ class LicenseVerifier {
     }
 
     final signature = Signature(
-      bytes: signatureBytes,
+      signatureBytes,
       publicKey: SimplePublicKey(
         publicKeyBytes,
         type: KeyPairType.ed25519,
