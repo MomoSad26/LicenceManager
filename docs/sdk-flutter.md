@@ -38,12 +38,13 @@ El SDK genera JSON UTF-8 con format=LM-REQUEST, version=1, UUID v4, product ID, 
 
 El backend crea JWS Compact con header exacto alg=EdDSA, typ=LM-LICENSE, kid. La verificación se realiza sobre los bytes ASCII exactos header.payload. Después de validar la firma, el SDK comprueba emisor, producto, plataforma, instalación, versión, ID de licencia, cliente, plan, fechas y features. Nunca se decodifica y vuelve a serializar el header/payload antes de verificar la firma.
 
-## Diferencias y límites conocidos
+## Almacenamiento por plataforma y límites conocidos
 
-- El SDK devuelve missing, valid o invalid; la aplicación anfitriona decide qué pantalla mostrar y qué funciones habilitar.
+- Android: flutter_secure_storage 10.x usa cifrado con claves gestionadas por Android Keystore y requiere Android API 23 o posterior. La app debe excluir de backup los datos cifrados que no puedan restaurarse sin las claves originales.
+- Windows: flutter_secure_storage 10.3.4 persiste datos cifrados en archivos, no en Windows Credential Manager. La protección depende también de la seguridad del perfil de usuario y las copias de seguridad del equipo.
+- La semilla privada se conserva cifrada y se usa para derivar la clave en memoria. No es una clave Ed25519 no exportable por hardware; la vinculación a la instalación es una protección inicial, no una defensa absoluta.
 - No se realiza revocación instantánea offline. Un archivo firmado sigue siendo verificable mientras no haya expirado, aunque se revoque administrativamente en el panel.
 - El reloj local puede manipularse. Esta versión no presenta una defensa fuerte contra retrocesos de reloj; debe diseñarse antes de ofrecer licencias temporales como protección inviolable.
-- La identidad se guarda como semilla cifrada mediante el almacén de la plataforma, no como clave Ed25519 no exportable por hardware. Por eso debe considerarse una vinculación de instalación de nivel inicial, no una defensa absoluta.
 - Cambiar de dispositivo, reinstalar sin conservar el almacén seguro o restablecer la identidad requiere emitir una nueva licencia para la nueva huella.
 
 ## Checklist previo a publicación
@@ -51,7 +52,7 @@ El backend crea JWS Compact con header exacto alg=EdDSA, typ=LM-LICENSE, kid. La
 - [ ] Ejecutar flutter pub get, flutter analyze y flutter test.
 - [ ] Ejecutar pruebas de importación real de licencias emitidas por el backend.
 - [ ] Probar Android API 23+ con backup/autorestore deshabilitado o reglas de exclusión correctas.
-- [ ] Probar Windows 10+ con usuario estándar y Windows Credential Manager.
+- [ ] Probar Windows 10+ con usuario estándar y revisar los archivos cifrados del almacenamiento.
 - [ ] Verificar rotación con dos kid configurados y licencias firmadas por ambas claves.
 - [ ] Probar corrupción, clave desconocida, producto/plataforma/dispositivo incorrectos, licencia vencida y lifetime.
 - [ ] Definir UX de renovación, reinstalación y recuperación de identidad.

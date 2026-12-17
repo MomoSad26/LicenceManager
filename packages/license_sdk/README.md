@@ -9,7 +9,7 @@ SDK Flutter del proyecto LicenceManager. Genera solicitudes .req, importa archiv
 - Dart 3.4+ y Flutter 3.24+.
 - Android y Windows son las plataformas objetivo iniciales.
 - El diseño admite los identificadores de plataforma android, windows, ios, macos y linux, pero solo Android y Windows forman parte de la primera validación de producto.
-- Dependencias principales: cryptography para Ed25519/SHA-256 y flutter_secure_storage como almacén seguro por plataforma.
+- Dependencias principales: cryptography para Ed25519/SHA-256 y flutter_secure_storage como almacén cifrado por plataforma.
 
 ## Instalación local en una aplicación
 
@@ -106,13 +106,13 @@ La selección/lectura de archivos y la escritura en Descargas son responsabilida
 
 El SDK fija Ed25519 y no negocia alg desde el archivo. No acepta una firma inválida, una clave kid desconocida, un producto, plataforma o instalación distintos, claims incompletos, una fecha futura no vigente ni una licencia vencida.
 
-## Almacén seguro y notas por plataforma
+## Almacén de datos por plataforma
 
-Por defecto, la semilla privada Ed25519 de la instalación y el JWS importado se guardan mediante flutter_secure_storage. La app puede inyectar otro LicenseKeyValueStorage, pero en producción debe usar una implementación respaldada por el almacén seguro del sistema operativo. No sustituyas este adaptador por SharedPreferences, archivos JSON ni almacenamiento en texto plano.
+Por defecto, la semilla privada Ed25519 de la instalación y el JWS importado se guardan mediante flutter_secure_storage. La app puede inyectar otro LicenseKeyValueStorage, pero en producción debe usar una implementación respaldada por almacenamiento cifrado del sistema operativo. No sustituyas este adaptador por SharedPreferences, archivos JSON ni almacenamiento en texto plano.
 
-**Android:** configura la aplicación para evitar que Android restaure datos cifrados sin las claves del Keystore. Revisa la guía oficial de flutter_secure_storage y configura android:allowBackup="false"/las reglas de exclusión de backup según la política de la aplicación. Verifica también el minSdk requerido por la versión del plugin.
+**Android:** flutter_secure_storage 10.x utiliza cifrado con claves gestionadas por Android Keystore y requiere Android API 23 o posterior. Configura la aplicación para evitar que Android restaure datos cifrados sin las claves del Keystore. Revisa la guía oficial del plugin y configura android:allowBackup="false"/las reglas de exclusión de backup según la política de la aplicación.
 
-**Windows:** la implementación de flutter_secure_storage utiliza almacenamiento cifrado y Windows Credential Manager. Comprueba las dependencias nativas y el comportamiento con el usuario de Windows que ejecutará la app.
+**Windows:** en la versión 10.3.4, el plugin almacena datos cifrados en archivos en lugar de usar Windows Credential Manager. Por tanto, protege el perfil de usuario y las copias de seguridad del equipo, y verifica el comportamiento real en la versión de Windows que utilizarán las aplicaciones.
 
 La semilla se almacena como secreto protegido y se reconstruye en memoria para derivar la clave pública. Es una solución portable, pero no equivale a una clave Ed25519 no exportable dentro del hardware seguro. Un dispositivo comprometido, una aplicación modificada o la copia completa de datos del usuario pueden reducir la protección. No se afirma resistencia absoluta contra ingeniería inversa.
 
