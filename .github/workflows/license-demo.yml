@@ -1,0 +1,50 @@
+name: License demo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'examples/flutter_license_demo/**'
+      - 'packages/license_sdk/**'
+      - '.github/workflows/license-demo.yml'
+  pull_request:
+    paths:
+      - 'examples/flutter_license_demo/**'
+      - 'packages/license_sdk/**'
+      - '.github/workflows/license-demo.yml'
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: apk
+          - os: windows-latest
+            target: windows
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: examples/flutter_license_demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate native runners
+        run: bash prepare_platforms.sh
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Regenerate backend test vector
+        if: matrix.target == 'apk'
+        run: |
+          python3 -m pip install -r ../../backend/requirements.txt
+          python3 tool/generate_fixture.py
+          git diff --exit-code -- test/fixtures/backend_license.json
+      - name: Analyze
+        run: flutter analyze
+      - name: Test interoperability
+        run: flutter test
+      - name: Build
+        run: flutter build ${{ matrix.target }} --debug

@@ -1,0 +1,16 @@
+{
+  "request": {
+    "format": "LM-REQUEST",
+    "version": 1,
+    "request_id": "7f9b2b8a-94a0-4c98-a7e7-1b69f0d13a1a",
+    "product_id": "com.example.inventory",
+    "platform": "android",
+    "device_key_thumbprint": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+    "device_label": "Piloto",
+    "created_at": "2026-12-17T12:00:00Z"
+  },
+  "test_device_seed": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+  "kid": "39f713d0a644253f",
+  "public_key": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw",
+  "license": "eyJhbGciOiJFZERTQSIsImtpZCI6IjM5ZjcxM2QwYTY0NDI1M2YiLCJ0eXAiOiJMTS1MSUNFTlNFIn0.eyJhdWQiOiJjb20uZXhhbXBsZS5pbnZlbnRvcnkiLCJjdXN0b21lcl9yZWYiOiJQSUxPVCIsImRldmljZV9rZXlfdGh1bWJwcmludCI6IjA2ZTNmZDhmZGEyOWJiNjBhYjU5NTU3ZGU2MWVkYjBhZWNkYjIzMTEzNGJlMzBlNzViNDU1ZjhlMWI3OTJmYTkiLCJleHAiOjE4MDI2OTI4MDAsImZlYXR1cmVzIjpbImNvcmUiXSwiaWF0IjoxNzk3NTA4ODAwLCJpc3MiOiJodHRwczovL2xpY2Vuc2VzLmV4YW1wbGUudGVzdCIsImp0aSI6ImxpY18xMjM0NTY3ODEyMzQ0MjM0ODIzNDEyMzQ1Njc4OWFiYyIsIm5iZiI6MTc5NzUwODgwMCwicGxhbiI6IjYwZCIsInBsYXRmb3JtIjoiYW5kcm9pZCIsInN1YiI6ImxpY18xMjM0NTY3ODEyMzQ0MjM0ODIzNDEyMzQ1Njc4OWFiYyIsInZlciI6MX0.cmro7M5EZyR4umJvvL6__jFkxG5sZnDMrN4V13LToS8P3oMD5UmHS8UyUk7nRYcPh28dG0qqdqvX5pYKp3ESCw"
+}

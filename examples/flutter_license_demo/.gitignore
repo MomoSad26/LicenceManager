@@ -1,0 +1,6 @@
+/android/
+/windows/
+/.dart_tool/
+/build/
+/.flutter-plugins*
+/pubspec.lock
