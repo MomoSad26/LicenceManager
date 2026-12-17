@@ -34,6 +34,15 @@ jobs:
           flutter-version: '3.38.5'
           channel: stable
           cache: true
+      - name: Set up Java for Android
+        if: matrix.target == 'apk'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configure Flutter Java
+        if: matrix.target == 'apk'
+        run: flutter config --jdk-dir "$JAVA_HOME"
       - name: Generate native runners
         run: bash prepare_platforms.sh
       - name: Install dependencies
