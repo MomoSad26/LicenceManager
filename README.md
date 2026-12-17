@@ -2,74 +2,122 @@
 
 Panel web privado para emitir licencias firmadas que las aplicaciones cliente validan **sin conexión**.
 
-> Estado: arquitectura inicial + MVP de emisión en desarrollo. No usar en producción hasta completar la lista de seguridad de `docs/security.md` y revisar la implementación.
+> Estado: MVP de emisión y SDK Flutter inicial en desarrollo. No usar en producción hasta completar la lista de seguridad de docs/security.md y realizar pruebas de integración en Android y Windows.
 
 ## Objetivo
 
-Administrar desde un único panel productos, clientes, solicitudes de activación, planes y licencias. Cada aplicación genera un archivo de solicitud (`.req`), el propietario lo carga en el panel, selecciona el plan y descarga un archivo firmado (`.lic`). La app verifica la firma localmente y comprueba que la licencia corresponde al producto y a esa instalación.
+Administrar desde un único panel productos, clientes, solicitudes de activación, planes y licencias. Cada aplicación genera un archivo de solicitud (.req), el propietario lo carga en el panel, selecciona el plan y descarga un archivo firmado (.lic). La app verifica la firma localmente y comprueba que la licencia corresponde al producto y a esa instalación.
 
 ## Decisiones técnicas
 
 - Backend/panel: Python 3.12+, FastAPI y plantillas Jinja2.
-- Firma: Ed25519 en JWS Compact Serialization (`alg=EdDSA`, `kid`), conforme a RFC 8037 / RFC 7515.
+- Firma: Ed25519 en JWS Compact Serialization (alg=EdDSA, kid), conforme a RFC 8037 / RFC 7515.
 - Contraseñas: Argon2id.
 - Persistencia inicial: SQLite para el MVP; PostgreSQL para despliegues multiusuario.
-- Activación cliente: importar archivo `.lic`; ninguna llamada de red desde la aplicación.
-- Identidad de instalación: huella SHA-256 de una clave pública generada por la app y mantenida junto a la clave privada en el almacén seguro de la plataforma. No basar el diseño en un IMEI o serial físico.
+- Activación cliente: importar archivo .lic; ninguna llamada de red desde la aplicación.
+- Identidad de instalación: clave Ed25519 por instalación, conservada mediante almacenamiento seguro del sistema y vinculada por SHA-256 del DER SubjectPublicKeyInfo. No basar el diseño en un IMEI o serial físico.
+- SDK Flutter: packages/license_sdk; validación local del contrato LM-REQUEST v1 / LM-LICENSE v1.
 
-## Inicio local
+## Inicio local del backend
 
 1. Requiere Python 3.12 o posterior.
 2. Crea un entorno virtual e instala dependencias:
 
-   ```bash
+   ~~~bash
    cd backend
    python -m venv .venv
-   # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+   # Windows PowerShell: .venv\Scripts\Activate.ps1
    # macOS/Linux: source .venv/bin/activate
    pip install -r requirements.txt
-   ```
+   ~~~
 
 3. Genera el par Ed25519 en tu equipo seguro:
 
-   ```bash
+   ~~~bash
    python scripts/generate_keys.py --out-dir ./keys
-   ```
+   ~~~
 
-   El script solicita una contraseña para cifrar la clave privada. Conserva una copia de seguridad segura. **No subas `keys/` a GitHub ni compartas la clave privada.** La clave pública sí se puede distribuir con las aplicaciones.
+   El script solicita una contraseña para cifrar la clave privada. Conserva una copia de seguridad segura. **No subas keys/ a GitHub ni compartas la clave privada.** La clave pública sí se puede distribuir con las aplicaciones.
 
 4. Genera el hash Argon2id de la contraseña administrativa:
 
-   ```bash
+   ~~~bash
    python scripts/hash_password.py
-   ```
+   ~~~
 
-5. Copia `.env.example` a `.env` y configura `SESSION_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `LICENSE_PRIVATE_KEY_PATH`, `LICENSE_PRIVATE_KEY_PASSWORD`, `LICENSE_PUBLIC_KEY_PATH` y `ALLOWED_PRODUCT_IDS`.
+5. Copia .env.example a .env y configura SESSION_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD_HASH, LICENSE_PRIVATE_KEY_PATH, LICENSE_PRIVATE_KEY_PASSWORD, LICENSE_PUBLIC_KEY_PATH y ALLOWED_PRODUCT_IDS.
 6. Inicia el panel:
 
-   ```bash
+   ~~~bash
    uvicorn app.main:app --reload
-   ```
+   ~~~
 
-7. Abre `http://127.0.0.1:8000/login`.
+7. Abre http://127.0.0.1:8000/login.
 
-## Flujo MVP
+## Flujo de activación
 
-- El SDK de la app crea una clave de instalación y un `.req` que incluye producto, plataforma y huella SHA-256 de la clave pública.
-- El operador carga el `.req`, escribe una referencia del cliente, elige 60 días, 120 días, 6 meses, 1 año o ilimitada.
-- El panel crea un JWS firmado y descarga un `.lic`.
-- El SDK cliente verifica JWS, emisor, producto, fechas y huella de instalación sin usar la red.
+- El SDK crea la identidad de instalación y exporta un JSON .req con producto, plataforma y huella SHA-256 de la clave pública.
+- El operador carga el .req, escribe una referencia del cliente y elige 60 días, 120 días, 6 meses, 1 año o ilimitada.
+- El panel crea un JWS firmado y descarga un .lic.
+- El SDK importa el .lic, verifica JWS, emisor, producto, plataforma, fechas y huella de instalación sin usar la red.
+
+## SDK Flutter
+
+Paquete inicial: packages/license_sdk.
+
+En una aplicación Flutter, configura la dependencia por ruta:
+
+~~~yaml
+dependencies:
+  license_sdk:
+    path: ../LicenceManager/packages/license_sdk
+~~~
+
+Después de configurar LICENSE_PUBLIC_KEY_PATH en backend/.env, desde la carpeta backend ejecuta:
+
+~~~bash
+python scripts/export_public_key_for_sdk.py
+~~~
+
+El comando devuelve kid y public_key_base64url, que son los únicos datos de la clave del emisor que se copian en la aplicación. No imprime ni carga la clave privada.
+
+Ejemplo de configuración con un vector público de prueba de RFC 8032 (reemplazar por la clave propia):
+
+~~~dart
+final manager = LicenseManager(
+  productId: 'com.example.inventory',
+  issuerId: 'https://licenses.example.com',
+  platform: 'android', // o windows
+  trustedPublicKeys: {
+    '21fe31dfa154a261': '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo',
+  },
+);
+
+final requestJson = await manager.createActivationRequestFile();
+final license = await manager.importLicense(licenseFileContents);
+final status = await manager.checkLicense();
+~~~
+
+El selector de archivos y la escritura en Descargas pertenecen a la aplicación anfitriona. El SDK recibe/devuelve contenido para mantener la integración independiente del plugin de archivos elegido.
+
+Consulta packages/license_sdk/README.md y docs/sdk-flutter.md para instalación, contrato, claves públicas, almacenamiento seguro, limitaciones y pruebas. El flujo CI de GitHub Actions ejecuta flutter analyze y flutter test cuando cambian los archivos del paquete.
 
 ## Estructura
 
-- `docs/architecture.md`: arquitectura, componentes y flujo.
-- `docs/license-format.md`: contrato de `.req` y `.lic`.
-- `docs/security.md`: límites, controles y tareas previas a producción.
-- `backend/app/crypto.py`: generación/verificación JWS Ed25519.
-- `backend/app/license_service.py`: validación de solicitudes y creación de licencias.
-- `backend/app/main.py`: panel privado inicial.
-- `backend/tests/`: pruebas criptográficas y de licencias.
+- docs/architecture.md: arquitectura, componentes y flujo.
+- docs/license-format.md: contrato de .req y .lic.
+- docs/sdk-flutter.md: contrato e integración del SDK.
+- docs/security.md: límites, controles y tareas previas a producción.
+- backend/app/crypto.py: generación/verificación JWS Ed25519.
+- backend/app/license_service.py: validación de solicitudes y creación de licencias.
+- backend/app/main.py: panel privado inicial.
+- backend/scripts/export_public_key_for_sdk.py: exporta la clave pública en formato apto para el SDK.
+- backend/tests/: pruebas criptográficas y de licencias.
+- packages/license_sdk/: SDK Flutter reutilizable.
+- .github/workflows/flutter-sdk.yml: análisis estático y pruebas del SDK.
 
 ## Importante
 
 Una licencia completamente offline no se puede revocar instantáneamente en un equipo que nunca vuelve a conectarse. La revocación del panel sirve para el historial y para impedir futuras emisiones/renovaciones; para propagar revocaciones a instalaciones offline hará falta distribuir una lista firmada en una actualización o al importar otra licencia.
+
+El SDK inicial persiste una semilla Ed25519 en flutter_secure_storage y vuelve a derivar la clave cuando se inicia. No equivale a una clave privada no exportable protegida directamente por hardware. La seguridad también depende del dispositivo, la configuración de copias de seguridad y la integridad de la propia aplicación.
