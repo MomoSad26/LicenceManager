@@ -2,7 +2,11 @@
 
 Panel web privado para emitir licencias firmadas que las aplicaciones cliente validan **sin conexión**.
 
-> Estado: MVP de emisión y SDK Flutter inicial en desarrollo. No usar en producción hasta completar la lista de seguridad de docs/security.md y realizar pruebas de integración en Android y Windows.
+> Estado: backend MVP, SDK Flutter inicial y piloto de integración incorporados. La CI del piloto ha completado correctamente análisis, pruebas de interoperabilidad y compilaciones de APK Android y Windows. Aún faltan las pruebas manuales en dispositivos/equipos reales y los controles de seguridad previos a producción. No utilizar para emisión comercial.
+
+## Contexto del proyecto
+
+Consulta [docs/CONTEXTO_PROYECTO.md](docs/CONTEXTO_PROYECTO.md) para conocer la arquitectura, el contrato criptográfico, el estado comprobado del SDK y del piloto, la versión local de Flutter acordada (3.38.5 stable) y los próximos pasos.
 
 ## Objetivo
 
@@ -75,7 +79,7 @@ dependencies:
 
 Después de configurar LICENSE_PUBLIC_KEY_PATH en backend/.env, desde la carpeta backend ejecuta:
 
-~~~bash
+~~~
 python scripts/export_public_key_for_sdk.py
 ~~~
 
@@ -100,7 +104,7 @@ final status = await manager.checkLicense();
 
 El selector de archivos y la escritura en Descargas pertenecen a la aplicación anfitriona. El SDK recibe/devuelve contenido para mantener la integración independiente del plugin de archivos elegido.
 
-Consulta packages/license_sdk/README.md y docs/sdk-flutter.md para instalación, contrato, claves públicas, almacenamiento seguro, limitaciones y pruebas. El flujo CI de GitHub Actions ejecuta flutter analyze y flutter test cuando cambian los archivos del paquete.
+Consulta packages/license_sdk/README.md y docs/sdk-flutter.md para instalación, contrato, claves públicas, almacenamiento seguro, limitaciones y pruebas. El flujo CI de GitHub Actions ejecuta flutter analyze y flutter test cuando cambian los archivos del paquete. El piloto de examples/flutter_license_demo añade pruebas cruzadas con el backend y compilaciones Android/Windows usando Flutter 3.38.5 stable.
 
 ## Estructura
 
@@ -108,13 +112,16 @@ Consulta packages/license_sdk/README.md y docs/sdk-flutter.md para instalación,
 - docs/license-format.md: contrato de .req y .lic.
 - docs/sdk-flutter.md: contrato e integración del SDK.
 - docs/security.md: límites, controles y tareas previas a producción.
+- docs/CONTEXTO_PROYECTO.md: contexto consolidado y actualizado para continuar el desarrollo.
 - backend/app/crypto.py: generación/verificación JWS Ed25519.
 - backend/app/license_service.py: validación de solicitudes y creación de licencias.
 - backend/app/main.py: panel privado inicial.
 - backend/scripts/export_public_key_for_sdk.py: exporta la clave pública en formato apto para el SDK.
 - backend/tests/: pruebas criptográficas y de licencias.
 - packages/license_sdk/: SDK Flutter reutilizable.
+- examples/flutter_license_demo/: piloto de interoperabilidad del backend y SDK.
 - .github/workflows/flutter-sdk.yml: análisis estático y pruebas del SDK.
+- .github/workflows/license-demo.yml: análisis, interoperabilidad y builds debug Android/Windows.
 
 ## Importante
 
