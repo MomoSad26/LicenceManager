@@ -4,6 +4,10 @@ Panel web privado para emitir licencias firmadas que las aplicaciones cliente va
 
 > Estado: backend MVP, SDK Flutter inicial y piloto de integración incorporados. La CI del piloto ha completado correctamente análisis, pruebas de interoperabilidad y compilaciones de APK Android y Windows. Aún faltan las pruebas manuales en dispositivos/equipos reales y los controles de seguridad previos a producción. No utilizar para emisión comercial.
 
+## Políticas de seguridad
+
+Consulta las [políticas oficiales](docs/security-policies.md) y las [instrucciones para agentes](AGENTS.md) antes de modificar el proyecto.
+
 ## Contexto del proyecto
 
 Consulta [docs/CONTEXTO_PROYECTO.md](docs/CONTEXTO_PROYECTO.md) para conocer la arquitectura, el contrato criptográfico, el estado comprobado del SDK y del piloto, la versión local de Flutter acordada (3.38.5 stable) y los próximos pasos.
