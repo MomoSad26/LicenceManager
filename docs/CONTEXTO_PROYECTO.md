@@ -5,8 +5,8 @@
 ## 1. Repositorio oficial
 
 - Repositorio: [MomoSad26/LicenseManager](https://github.com/MomoSad26/LicenseManager)
-- Propietario: \`MomoSad26\`
-- Rama de trabajo: \`main\`
+- Propietario: `MomoSad26`
+- Rama de trabajo: `main`
 - El proyecto se conoce como **LicenceManager**; GitHub presenta el nombre canónico del repositorio como **LicenseManager**.
 - Todo el desarrollo debe continuar en este repositorio. No crear otro repositorio para el mismo sistema.
 
@@ -32,62 +32,62 @@ La clave privada de emisión permanece exclusivamente bajo el control del operad
 | Backend y panel | Python 3.12+, FastAPI y plantillas HTML/Jinja2 |
 | Firma | Ed25519 |
 | Contenedor de licencia | JWS Compact Serialization |
-| Algoritmo JWS | \`EdDSA\` |
+| Algoritmo JWS | `EdDSA` |
 | Contraseñas de administrador | Argon2id |
-| Activación | Intercambio offline de archivos \`.req\` y \`.lic\` |
+| Activación | Intercambio offline de archivos `.req` y `.lic` |
 | SDK inicial | Flutter, Android y Windows |
 | Identidad de instalación | Par Ed25519 propio de cada instalación |
 | Persistencia inicial | SQLite para el MVP |
 | Persistencia futura | PostgreSQL si se necesita despliegue multiusuario |
 
-No reemplazar el contrato criptográfico existente por uno inventado. Antes de cambiarlo, revisar \`docs/license-format.md\`, \`docs/architecture.md\` y \`docs/sdk-flutter.md\`.
+No reemplazar el contrato criptográfico existente por uno inventado. Antes de cambiarlo, revisar `docs/license-format.md`, `docs/architecture.md` y `docs/sdk-flutter.md`.
 
 ## 4. Contrato de archivos y criptografía
 
-### 4.1. Solicitud de activación \`.req\`
+### 4.1. Solicitud de activación `.req`
 
-La solicitud es JSON UTF-8 con el formato \`LM-REQUEST\`, versión \`1\`. Contiene, según el contrato actual:
+La solicitud es JSON UTF-8 con el formato `LM-REQUEST`, versión `1`. Contiene, según el contrato actual:
 
-- \`format\` y \`version\`.
-- \`request_id\` (UUID).
-- \`product_id\`.
-- \`platform\`.
-- \`device_key_thumbprint\`.
-- \`device_label\`.
-- \`created_at\`.
+- `format` y `version`.
+- `request_id` (UUID).
+- `product_id`.
+- `platform`.
+- `device_key_thumbprint`.
+- `device_label`.
+- `created_at`.
 
 La solicitud no contiene la semilla ni la clave privada de instalación. El archivo se entrega al administrador para que decida si emite la licencia.
 
 ### 4.2. Huella de instalación
 
-La huella \`device_key_thumbprint\` es SHA-256 en hexadecimal minúsculo de la representación DER SubjectPublicKeyInfo de la clave pública Ed25519 de la instalación.
+La huella `device_key_thumbprint` es SHA-256 en hexadecimal minúsculo de la representación DER SubjectPublicKeyInfo de la clave pública Ed25519 de la instalación.
 
 Para Ed25519, el DER se construye con el prefijo hexadecimal:
 
-\`302a300506032b6570032100\`
+`302a300506032b6570032100`
 
 seguido de los 32 bytes raw de la clave pública. **No** es el SHA-256 de los 32 bytes raw directamente.
 
-### 4.3. Licencia \`.lic\`
+### 4.3. Licencia `.lic`
 
 La licencia es un JWS Compact UTF-8 de tres segmentos. La cabecera protegida utiliza:
 
-- \`alg=EdDSA\`
-- \`typ=LM-LICENSE\`
-- \`kid\` para identificar la clave pública emisora.
+- `alg=EdDSA`
+- `typ=LM-LICENSE`
+- `kid` para identificar la clave pública emisora.
 
-El SDK debe verificar la firma sobre los bytes ASCII exactos \`header.payload\`; no debe volver a serializar esos segmentos antes de verificar.
+El SDK debe verificar la firma sobre los bytes ASCII exactos `header.payload`; no debe volver a serializar esos segmentos antes de verificar.
 
-El \`kid\` actual se calcula como los primeros 16 caracteres hexadecimales de SHA-256 sobre los 32 bytes raw de la clave pública Ed25519 del emisor. Este identificador no es la huella de instalación; son dos valores diferentes.
+El `kid` actual se calcula como los primeros 16 caracteres hexadecimales de SHA-256 sobre los 32 bytes raw de la clave pública Ed25519 del emisor. Este identificador no es la huella de instalación; son dos valores diferentes.
 
-El SDK valida emisor, producto, plataforma, instalación, claims obligatorios, fechas, plan y firma. Para el plan perpetuo \`lifetime\`, el contrato omite \`exp\`.
+El SDK valida emisor, producto, plataforma, instalación, claims obligatorios, fechas, plan y firma. Para el plan perpetuo `lifetime`, el contrato omite `exp`.
 
 ### 4.4. Claves
 
 - La clave privada del emisor solo se usa en el backend/entorno administrativo.
 - Nunca incluirla en APK, ejecutables de Windows, SDK, documentación pública, logs o GitHub.
-- Las aplicaciones solo reciben las claves públicas confiables y sus \`kid\`.
-- El script \`backend/scripts/export_public_key_for_sdk.py\` exporta los valores públicos para configurar el SDK.
+- Las aplicaciones solo reciben las claves públicas confiables y sus `kid`.
+- El script `backend/scripts/export_public_key_for_sdk.py` exporta los valores públicos para configurar el SDK.
 - Las claves de prueba RFC 8032 y los fixtures del piloto son exclusivamente de prueba; no sirven para emitir licencias reales.
 
 ## 5. Estado real del repositorio
@@ -96,17 +96,17 @@ El repositorio ya no está únicamente en la etapa de diseñar el SDK. El paquet
 
 ### 5.1. Backend
 
-El backend inicial y el panel privado se encuentran en \`backend/\`. Los componentes documentados incluyen:
+El backend inicial y el panel privado se encuentran en `backend/`. Los componentes documentados incluyen:
 
-- \`backend/app/main.py\`: panel y rutas del backend.
-- \`backend/app/config.py\`: configuración.
-- \`backend/app/crypto.py\`: criptografía/JWS.
-- \`backend/app/license_service.py\`: validación de solicitudes y emisión.
-- \`backend/app/audit.py\`: auditoría inicial.
-- \`backend/scripts/generate_keys.py\`: generación de claves.
-- \`backend/scripts/hash_password.py\`: generación de hash Argon2id.
-- \`backend/scripts/export_public_key_for_sdk.py\`: exportación de clave pública para el SDK.
-- \`backend/tests/\`: pruebas automatizadas.
+- `backend/app/main.py`: panel y rutas del backend.
+- `backend/app/config.py`: configuración.
+- `backend/app/crypto.py`: criptografía/JWS.
+- `backend/app/license_service.py`: validación de solicitudes y emisión.
+- `backend/app/audit.py`: auditoría inicial.
+- `backend/scripts/generate_keys.py`: generación de claves.
+- `backend/scripts/hash_password.py`: generación de hash Argon2id.
+- `backend/scripts/export_public_key_for_sdk.py`: exportación de clave pública para el SDK.
+- `backend/tests/`: pruebas automatizadas.
 
 El panel es privado y debe mantenerse local mientras se desarrolla. No publicar el panel directamente en Internet ni usarlo para emitir licencias comerciales hasta completar las medidas de seguridad pendientes.
 
@@ -116,28 +116,28 @@ El documento fuente registra seis pruebas iniciales aprobadas en una etapa anter
 
 El paquete reutilizable está en:
 
-\`packages/license_sdk/\`
+`packages/license_sdk/`
 
 Su implementación inicial incluye:
 
 - Identidad Ed25519 por instalación.
-- Generación de solicitudes \`.req\`.
+- Generación de solicitudes `.req`.
 - Huella SHA-256 del DER SubjectPublicKeyInfo compatible con el backend.
-- Importación de licencias \`.lic\`.
+- Importación de licencias `.lic`.
 - Verificación JWS EdDSA sin conexión.
 - Validación de emisor, producto, plataforma, instalación y fechas.
 - Soporte de licencias perpetuas.
-- Selección de claves confiables mediante \`kid\` y compatibilidad con rotación de claves.
-- Almacenamiento mediante una abstracción, con \`flutter_secure_storage\` como adaptador por defecto.
+- Selección de claves confiables mediante `kid` y compatibilidad con rotación de claves.
+- Almacenamiento mediante una abstracción, con `flutter_secure_storage` como adaptador por defecto.
 - Pruebas unitarias y documentación del paquete.
 
 Archivos importantes:
 
-- \`packages/license_sdk/pubspec.yaml\`
-- \`packages/license_sdk/lib/license_sdk.dart\`
-- \`packages/license_sdk/lib/src/\`
-- \`packages/license_sdk/test/\`
-- \`packages/license_sdk/README.md\`
+- `packages/license_sdk/pubspec.yaml`
+- `packages/license_sdk/lib/license_sdk.dart`
+- `packages/license_sdk/lib/src/`
+- `packages/license_sdk/test/`
+- `packages/license_sdk/README.md`
 
 El SDK es una versión inicial de desarrollo. No debe presentarse como un paquete comercial terminado.
 
@@ -145,18 +145,18 @@ El SDK es una versión inicial de desarrollo. No debe presentarse como un paquet
 
 La aplicación piloto se encuentra en:
 
-\`examples/flutter_license_demo/\`
+`examples/flutter_license_demo/`
 
 Permite probar el flujo de exportar solicitud, importar licencia y verificarla sin conexión. Incluye pruebas que comprueban la interoperabilidad entre el backend Python y el SDK Flutter utilizando un fixture de prueba generado desde el backend.
 
 Archivos relevantes:
 
-- \`examples/flutter_license_demo/lib/main.dart\`
-- \`examples/flutter_license_demo/test/interoperability_test.dart\`
-- \`examples/flutter_license_demo/test/fixtures/backend_license.json\`
-- \`examples/flutter_license_demo/tool/generate_fixture.py\`
-- \`examples/flutter_license_demo/prepare_platforms.sh\`
-- \`examples/flutter_license_demo/README.md\`
+- `examples/flutter_license_demo/lib/main.dart`
+- `examples/flutter_license_demo/test/interoperability_test.dart`
+- `examples/flutter_license_demo/test/fixtures/backend_license.json`
+- `examples/flutter_license_demo/tool/generate_fixture.py`
+- `examples/flutter_license_demo/prepare_platforms.sh`
+- `examples/flutter_license_demo/README.md`
 
 El fixture utiliza material criptográfico de prueba. Nunca reutilizarlo para licencias reales.
 
@@ -166,15 +166,15 @@ Hay dos workflows principales:
 
 ### 6.1. Validación del SDK
 
-Archivo: \`.github/workflows/flutter-sdk.yml\`
+Archivo: `.github/workflows/flutter-sdk.yml`
 
-Ejecuta \`flutter pub get\`, \`flutter analyze\` y \`flutter test\` cuando hay cambios relevantes en el paquete SDK. El workflow utiliza el canal stable, sin fijar una versión exacta.
+Ejecuta `flutter pub get`, `flutter analyze` y `flutter test` cuando hay cambios relevantes en el paquete SDK. El workflow utiliza el canal stable, sin fijar una versión exacta.
 
-La ejecución asociada al commit \`0a60cfe0b1e37339b6c63d51b1bd0049365d35ca\` terminó con conclusión **success**.
+La ejecución asociada al commit `0a60cfe0b1e37339b6c63d51b1bd0049365d35ca` terminó con conclusión **success**.
 
 ### 6.2. Construcción del piloto
 
-Archivo: \`.github/workflows/license-demo.yml\`
+Archivo: `.github/workflows/license-demo.yml`
 
 Este workflow fija Flutter **3.38.5 stable** y utiliza una matriz de compilación:
 
@@ -183,7 +183,7 @@ Este workflow fija Flutter **3.38.5 stable** y utiliza una matriz de compilació
 
 También genera el fixture desde el backend y verifica que el archivo versionado no haya cambiado inesperadamente.
 
-La última ejecución revisada, asociada al commit \`3d4b946ec6dedab2f80aad925fdd926038a85a7f\`, terminó con conclusión **success**. Se comprobaron ambos trabajos: \`build (ubuntu-latest, apk)\` y \`build (windows-latest, windows)\`. Los pasos de análisis, pruebas de interoperabilidad y compilación terminaron correctamente en ambos trabajos.
+La última ejecución revisada, asociada al commit `3d4b946ec6dedab2f80aad925fdd926038a85a7f`, terminó con conclusión **success**. Se comprobaron ambos trabajos: `build (ubuntu-latest, apk)` y `build (windows-latest, windows)`. Los pasos de análisis, pruebas de interoperabilidad y compilación terminaron correctamente en ambos trabajos.
 
 Esto confirma que el piloto compila en los runners de CI; **no sustituye** las pruebas manuales en un teléfono Android ni en un equipo Windows real.
 
@@ -197,10 +197,10 @@ Motivo: el workflow del piloto ya está fijado en Flutter 3.38.5, por lo que man
 
 Situación del equipo Windows comunicada por el propietario:
 
-- Git instalado: \`2.56.0.windows.2\`.
-- Python instalado: \`3.12.10\`.
-- \`flutter\` todavía no se reconocía desde Git Bash.
-- \`adb\` todavía no se reconocía desde Git Bash.
+- Git instalado: `2.56.0.windows.2`.
+- Python instalado: `3.12.10`.
+- `flutter` todavía no se reconocía desde Git Bash.
+- `adb` todavía no se reconocía desde Git Bash.
 - Se inició una descarga de Flutter 3.50.3 que no se podía cancelar por la conexión a Internet.
 - La decisión final es utilizar Flutter **3.38.5** cuando sea posible instalarlo. No cancelar ni volver a descargar herramientas innecesariamente por la descarga ya iniciada.
 
@@ -208,24 +208,24 @@ Por ahora, no cambiar la versión de CI a 3.50.3 solo para igualar esa descarga.
 
 Comprobaciones locales pendientes:
 
-\`\`\`bash
+```bash
 git --version
 py -3.12 --version
 flutter --version
 flutter doctor -v
 adb version
 flutter devices
-\`\`\`
+```
 
-Si \`flutter\` o \`adb\` no se reconocen, revisar instalación y variables \`Path\` antes de modificar código. Para ADB se necesita Android SDK Platform-Tools y su carpeta debe estar incluida en el \`Path\`.
+Si `flutter` o `adb` no se reconocen, revisar instalación y variables `Path` antes de modificar código. Para ADB se necesita Android SDK Platform-Tools y su carpeta debe estar incluida en el `Path`.
 
 ## 8. Flujo de activación previsto
 
-1. La aplicación crea y exporta un archivo \`.req\` para el producto y la instalación actuales.
+1. La aplicación crea y exporta un archivo `.req` para el producto y la instalación actuales.
 2. El administrador abre el panel privado del backend e importa la solicitud.
 3. El administrador comprueba los datos, selecciona el plan y emite la licencia.
-4. El backend firma el JWS con su clave privada Ed25519 y entrega un archivo \`.lic\`.
-5. El usuario importa el archivo \`.lic\` en la misma instalación.
+4. El backend firma el JWS con su clave privada Ed25519 y entrega un archivo `.lic`.
+5. El usuario importa el archivo `.lic` en la misma instalación.
 6. El SDK valida firma, emisor, producto, plataforma, huella, claims y fechas.
 7. La aplicación conserva la licencia y puede comprobarla localmente, incluso sin red.
 
@@ -237,8 +237,8 @@ El sistema funciona como una base de desarrollo y pruebas, pero **no está listo
 
 ### 9.1. Seguridad del SDK y del dispositivo
 
-- En Android, \`flutter_secure_storage\` 10.x usa cifrado con claves administradas por Android Keystore y requiere Android API 23 o posterior. Configurar correctamente las reglas de backup para que los datos cifrados no se restauren sin sus claves originales.
-- En Windows, la versión 10.3.4 de \`flutter_secure_storage\` almacena datos cifrados en archivos; no equivale a Windows Credential Manager. La protección depende también del perfil de usuario y de sus copias de seguridad.
+- En Android, `flutter_secure_storage` 10.x usa cifrado con claves administradas por Android Keystore y requiere Android API 23 o posterior. Configurar correctamente las reglas de backup para que los datos cifrados no se restauren sin sus claves originales.
+- En Windows, la versión 10.3.4 de `flutter_secure_storage` almacena datos cifrados en archivos; no equivale a Windows Credential Manager. La protección depende también del perfil de usuario y de sus copias de seguridad.
 - La semilla de instalación se guarda cifrada y se usa para derivar la clave en memoria. No equivale a una clave privada no exportable protegida directamente por hardware.
 - Un dispositivo comprometido o una aplicación modificada puede eludir controles locales. No afirmar que el sistema es invulnerable a ingeniería inversa.
 
@@ -247,7 +247,7 @@ El sistema funciona como una base de desarrollo y pruebas, pero **no está listo
 - Una licencia totalmente offline no recibe una revocación inmediatamente.
 - La hora del dispositivo puede alterarse. La versión actual no ofrece una defensa absoluta contra retrocesos del reloj.
 - Si se pierde la identidad segura por reinstalación, cambio de dispositivo o borrado del almacenamiento, normalmente se requiere emitir una licencia para la nueva huella.
-- Los archivos \`.req\` no demuestran por sí solos que el solicitante sea legítimo; la decisión de emitir corresponde al administrador autenticado.
+- Los archivos `.req` no demuestran por sí solos que el solicitante sea legítimo; la decisión de emitir corresponde al administrador autenticado.
 
 ### 9.3. Tareas previas a producción
 
@@ -265,9 +265,9 @@ El sistema funciona como una base de desarrollo y pruebas, pero **no está listo
 El siguiente trabajo debe centrarse en validar el flujo de punta a punta, no en crear un segundo mecanismo de licencias.
 
 1. Completar la preparación del entorno Windows con Flutter 3.38.5 stable y Android SDK/ADB.
-2. Ejecutar \`flutter pub get\`, \`flutter analyze\` y \`flutter test\` en \`packages/license_sdk/\`.
+2. Ejecutar `flutter pub get`, `flutter analyze` y `flutter test` en `packages/license_sdk/`.
 3. Preparar y ejecutar el piloto con un dispositivo Android conectado.
-4. Generar desde el piloto una solicitud \`.req\`, emitir desde el backend una licencia real de prueba usando claves propias y comprobar su importación.
+4. Generar desde el piloto una solicitud `.req`, emitir desde el backend una licencia real de prueba usando claves propias y comprobar su importación.
 5. Repetir la importación y validación en modo avión y después de cerrar/reabrir la aplicación.
 6. Repetir la prueba nativa en Windows.
 7. Documentar cualquier diferencia entre CI, backend y SDK y añadir pruebas para corregirla.
@@ -278,7 +278,7 @@ No usar los vectores ni las claves de prueba del repositorio para licencias real
 
 Los comandos de referencia para Windows con Python 3.12 y Git Bash son:
 
-\`\`\`bash
+```bash
 cd backend
 py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
@@ -286,26 +286,26 @@ py -3.12 -m venv .venv
 .venv/Scripts/python.exe scripts/hash_password.py
 cp .env.example .env
 notepad .env
-\`\`\`
+```
 
-Configurar \`.env\` usando \`.env.example\` como guía. El secreto de sesión debe generarse localmente. La generación de claves solicita una contraseña para cifrar la clave privada.
+Configurar `.env` usando `.env.example` como guía. El secreto de sesión debe generarse localmente. La generación de claves solicita una contraseña para cifrar la clave privada.
 
 Después de configurar las rutas y variables necesarias:
 
-\`\`\`bash
+```bash
 .venv/Scripts/python.exe scripts/export_public_key_for_sdk.py
 .venv/Scripts/python.exe -m uvicorn app.main:app --reload
-\`\`\`
+```
 
-El panel se abre localmente en \`http://127.0.0.1:8000/login\`.
+El panel se abre localmente en `http://127.0.0.1:8000/login`.
 
-**No enviar ni pegar en el chat** el contenido completo de \`.env\`, contraseñas, semillas privadas, claves privadas ni la carpeta \`keys/\`. Los valores \`kid\` y clave pública Base64URL son datos públicos.
+**No enviar ni pegar en el chat** el contenido completo de `.env`, contraseñas, semillas privadas, claves privadas ni la carpeta `keys/`. Los valores `kid` y clave pública Base64URL son datos públicos.
 
 Mantener Uvicorn ejecutándose en una terminal y utilizar otra terminal Git Bash para los comandos Flutter.
 
 ## 12. Reglas para continuar el desarrollo
 
-1. Trabajar únicamente en \`MomoSad26/LicenseManager\`, rama \`main\`.
+1. Trabajar únicamente en `MomoSad26/LicenseManager`, rama `main`.
 2. Revisar el código y la documentación antes de modificar.
 3. Distinguir lo implementado de lo que solo está descrito como objetivo.
 4. No sobrescribir funciones existentes sin justificar el cambio.
@@ -320,15 +320,15 @@ Mantener Uvicorn ejecutándose en una terminal y utilizar otra terminal Git Bash
 
 ## 13. Documentación de referencia
 
-- \`README.md\`: inicio del proyecto y panorama general.
-- \`docs/architecture.md\`: arquitectura.
-- \`docs/license-format.md\`: contrato exacto de \`.req\` y \`.lic\`.
-- \`docs/sdk-flutter.md\`: integración y contrato del SDK.
-- \`docs/security.md\`: riesgos y controles pendientes.
-- \`packages/license_sdk/README.md\`: uso del paquete.
-- \`examples/flutter_license_demo/README.md\`: piloto y pruebas manuales.
-- \`.github/workflows/flutter-sdk.yml\`: análisis y pruebas del SDK.
-- \`.github/workflows/license-demo.yml\`: interoperabilidad y compilaciones Android/Windows.
+- `README.md`: inicio del proyecto y panorama general.
+- `docs/architecture.md`: arquitectura.
+- `docs/license-format.md`: contrato exacto de `.req` y `.lic`.
+- `docs/sdk-flutter.md`: integración y contrato del SDK.
+- `docs/security.md`: riesgos y controles pendientes.
+- `packages/license_sdk/README.md`: uso del paquete.
+- `examples/flutter_license_demo/README.md`: piloto y pruebas manuales.
+- `.github/workflows/flutter-sdk.yml`: análisis y pruebas del SDK.
+- `.github/workflows/license-demo.yml`: interoperabilidad y compilaciones Android/Windows.
 
 ---
 
